@@ -1,0 +1,304 @@
+<Window x:Class="CatCursor.UI.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="clr-namespace:CatCursor.UI"
+        Title="CatCursor Studio v2.1"
+        Width="760"
+        Height="580"
+        MinWidth="420"
+        MinHeight="340"
+        WindowStartupLocation="CenterScreen"
+        Background="#121318"
+        Foreground="#F2F3F7"
+        FontFamily="Segoe UI">
+
+    <Window.Resources>
+        <SolidColorBrush x:Key="CardBg" Color="#1B1D25"/>
+        <SolidColorBrush x:Key="CardBorder" Color="#2C303D"/>
+        <SolidColorBrush x:Key="AccentGold" Color="#E8A825"/>
+        <SolidColorBrush x:Key="MutedText" Color="#98A0B3"/>
+
+        <Style x:Key="PillButton" TargetType="Button">
+            <Setter Property="Background" Value="#252834"/>
+            <Setter Property="Foreground" Value="#F2F3F7"/>
+            <Setter Property="BorderBrush" Value="#343849"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="Margin" Value="0,0,5,5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#313647"/>
+                                <Setter TargetName="border" Property="BorderBrush" Value="#E8A825"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#3C4257"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="AccentButton" TargetType="Button" BasedOn="{StaticResource PillButton}">
+            <Setter Property="Background" Value="#E8A825"/>
+            <Setter Property="Foreground" Value="#121318"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="BorderBrush" Value="#F3BC4B"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#F4B93B"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#D6971A"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#E5E8F0"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Margin" Value="0,4"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Responsive Header -->
+        <Grid Grid.Row="0" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                <WrapPanel VerticalAlignment="Center">
+                    <TextBlock Text="CatCursor Studio" FontSize="20" FontWeight="Bold" Foreground="#FFFFFF" VerticalAlignment="Center"/>
+                    <Border Background="#2A2416" BorderBrush="#E8A825" BorderThickness="1" CornerRadius="10" Padding="7,2" Margin="8,2,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="LIVE ON DESKTOP" FontSize="9.5" FontWeight="SemiBold" Foreground="#F2BC4B"/>
+                    </Border>
+                </WrapPanel>
+                <TextBlock Text="Sticker-style animated desktop companion — walks, slaps, pulls dragged windows &amp; naps."
+                           FontSize="12"
+                           Foreground="{StaticResource MutedText}"
+                           TextWrapping="Wrap"
+                           Margin="0,3,0,0"/>
+            </StackPanel>
+
+            <WrapPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
+                <Button x:Name="MuteVoiceBtn" Content="Voice: ON" Style="{StaticResource PillButton}" Click="MuteVoiceBtn_Click" Margin="0,0,6,0"/>
+                <Button x:Name="PauseToggleBtn" Content="Pause" Style="{StaticResource PillButton}" Click="PauseToggleBtn_Click" Margin="0,0,6,0"/>
+                <Button Content="Hide to Tray" Style="{StaticResource AccentButton}" Click="HideToTrayBtn_Click" Margin="0"/>
+            </WrapPanel>
+        </Grid>
+
+        <!-- Responsive Main Content: 2 columns on wider screens, single scrollable column on compact/low-res screens -->
+        <ScrollViewer Grid.Row="1"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled">
+            <Grid x:Name="ResponsiveGrid">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition x:Name="LeftCol" Width="0.43*" MinWidth="240"/>
+                    <ColumnDefinition x:Name="SpacerCol" Width="14"/>
+                    <ColumnDefinition x:Name="RightCol" Width="0.57*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- PANEL 1: Live Preview Stage & Quick Actions -->
+                <StackPanel x:Name="LeftPanel" Grid.Row="0" Grid.Column="0" Margin="0,0,0,12">
+                    <Border Background="{StaticResource CardBg}" BorderBrush="{StaticResource CardBorder}" BorderThickness="1" CornerRadius="14" Padding="12">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,8">
+                                <TextBlock Text="LIVE PREVIEW" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource MutedText}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="PreviewStyleLabel" Text="Shadow Cat" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource AccentGold}" HorizontalAlignment="Right"/>
+                            </DockPanel>
+
+                            <!-- Light sticker studio backdrop matching the uploaded image! -->
+                            <Border x:Name="PreviewStageBorder" Background="#EBECEF" CornerRadius="12" Height="155" ClipToBounds="True">
+                                <ui:CatCanvas x:Name="PreviewCanvas" />
+                            </Border>
+
+                            <TextBlock Text="Try Animation:" FontSize="11" Foreground="{StaticResource MutedText}" Margin="0,8,0,5"/>
+                            <WrapPanel>
+                                <Button Content="Sit" Style="{StaticResource PillButton}" Tag="Sitting" Click="PreviewStateBtn_Click"/>
+                                <Button Content="Walk" Style="{StaticResource PillButton}" Tag="Walking" Click="PreviewStateBtn_Click"/>
+                                <Button Content="Run" Style="{StaticResource PillButton}" Tag="Running" Click="PreviewStateBtn_Click"/>
+                                <Button Content="Slap!" Style="{StaticResource PillButton}" Tag="SlapHand" Click="PreviewStateBtn_Click"/>
+                                <Button Content="Rapid Bap" Style="{StaticResource PillButton}" Tag="RapidSlap" Click="PreviewStateBtn_Click"/>
+                                <Button Content="Pounce" Style="{StaticResource PillButton}" Tag="Pouncing" Click="PreviewStateBtn_Click"/>
+                                <Button Content="Startled" Style="{StaticResource PillButton}" Tag="StartledJump" Click="PreviewStateBtn_Click"/>
+                                <Button Content="Bonk Dizzy" Style="{StaticResource PillButton}" Tag="BonkDizzy" Click="PreviewStateBtn_Click"/>
+                                <Button Content="Skid!" Style="{StaticResource PillButton}" Tag="CartoonSkid" Click="PreviewStateBtn_Click"/>
+                                <Button Content="Backflip" Style="{StaticResource PillButton}" Tag="Backflip" Click="PreviewStateBtn_Click"/>
+                                <Button Content="Roll Over" Style="{StaticResource PillButton}" Tag="RollOver" Click="PreviewStateBtn_Click"/>
+                                <Button Content="Carry / Pull" Style="{StaticResource PillButton}" Tag="CarryingDrag" Click="PreviewStateBtn_Click"/>
+                                <Button Content="Picked Up" Style="{StaticResource PillButton}" Tag="BeingDragged" Click="PreviewStateBtn_Click"/>
+                                <Button Content="Meow~" Style="{StaticResource PillButton}" Tag="Meow" Click="PreviewStateBtn_Click"/>
+                                <Button Content="Stretch" Style="{StaticResource PillButton}" Tag="Stretching" Click="PreviewStateBtn_Click"/>
+                                <Button Content="Groom" Style="{StaticResource PillButton}" Tag="Grooming" Click="PreviewStateBtn_Click"/>
+                                <Button Content="Sleep" Style="{StaticResource PillButton}" Tag="Sleeping" Click="PreviewStateBtn_Click"/>
+                                <Button Content="Purr" Style="{StaticResource PillButton}" Tag="Purring" Click="PreviewStateBtn_Click"/>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Quick Live Desktop Actions -->
+                    <Border Background="{StaticResource CardBg}" BorderBrush="{StaticResource CardBorder}" BorderThickness="1" CornerRadius="14" Padding="12" Margin="0,10,0,0">
+                        <StackPanel>
+                            <TextBlock Text="DESKTOP ACTIONS" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource MutedText}" Margin="0,0,0,6"/>
+                            <WrapPanel>
+                                <Button Content="Pet Cat ♥" Style="{StaticResource AccentButton}" Click="PetNowBtn_Click"/>
+                                <Button Content="Spawn Rat!" Style="{StaticResource AccentButton}" Click="SpawnRatBtn_Click"/>
+                                <Button Content="Slap!" Style="{StaticResource PillButton}" Tag="SlapHand" Click="DesktopActionBtn_Click"/>
+                                <Button Content="Rapid Bap" Style="{StaticResource PillButton}" Tag="RapidSlap" Click="DesktopActionBtn_Click"/>
+                                <Button Content="Backflip" Style="{StaticResource PillButton}" Tag="Backflip" Click="DesktopActionBtn_Click"/>
+                                <Button Content="Roll Over" Style="{StaticResource PillButton}" Tag="RollOver" Click="DesktopActionBtn_Click"/>
+                                <Button Content="Meow~" Style="{StaticResource PillButton}" Tag="Meow" Click="DesktopActionBtn_Click"/>
+                                <Button x:Name="ToyActionBtn" Content="Drop Toy Dot" Style="{StaticResource PillButton}" Click="ToyActionBtn_Click"/>
+                                <Button Content="Nap Time" Style="{StaticResource PillButton}" Click="NapNowBtn_Click"/>
+                                <Button Content="Stretch" Style="{StaticResource PillButton}" Click="StretchNowBtn_Click"/>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- PANEL 2: Companion Picker & Customization Controls -->
+                <StackPanel x:Name="RightPanel" Grid.Row="0" Grid.Column="2" Margin="0,0,0,12">
+                    <!-- Companion Gallery -->
+                    <Border Background="{StaticResource CardBg}" BorderBrush="{StaticResource CardBorder}" BorderThickness="1" CornerRadius="14" Padding="12" Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock Text="CHOOSE COMPANION (CATWALKING &amp; MORE)" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource MutedText}" Margin="0,0,0,7"/>
+                            <WrapPanel x:Name="StyleButtonsPanel"/>
+                            <TextBlock x:Name="StyleTaglineText" Text="" FontSize="11.5" Foreground="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Behavior Mode -->
+                    <Border Background="{StaticResource CardBg}" BorderBrush="{StaticResource CardBorder}" BorderThickness="1" CornerRadius="14" Padding="12" Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock Text="BEHAVIOR MODE" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource MutedText}" Margin="0,0,0,7"/>
+                            <WrapPanel>
+                                <RadioButton x:Name="ModeFollow" Content="Follow Cursor" GroupName="Mode" Foreground="#F2F3F7" Margin="0,0,14,5" Checked="ModeRadio_Checked"/>
+                                <RadioButton x:Name="ModeZoomies" Content="Playful Zoomies" GroupName="Mode" Foreground="#F2F3F7" Margin="0,0,14,5" Checked="ModeRadio_Checked"/>
+                                <RadioButton x:Name="ModeRoam" Content="Free Roam" GroupName="Mode" Foreground="#F2F3F7" Margin="0,0,14,5" Checked="ModeRadio_Checked"/>
+                                <RadioButton x:Name="ModeAvoid" Content="Shy" GroupName="Mode" Foreground="#F2F3F7" Margin="0,0,14,5" Checked="ModeRadio_Checked"/>
+                                <RadioButton x:Name="ModeSit" Content="Sit &amp; Watch" GroupName="Mode" Foreground="#F2F3F7" Margin="0,0,0,5" Checked="ModeRadio_Checked"/>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Sliders & Toggles -->
+                    <Border Background="{StaticResource CardBg}" BorderBrush="{StaticResource CardBorder}" BorderThickness="1" CornerRadius="14" Padding="12">
+                        <StackPanel>
+                            <TextBlock Text="CUSTOMIZE" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource MutedText}" Margin="0,0,0,8"/>
+
+                            <!-- Size Slider (supports compact 45% for smaller screens!) -->
+                            <DockPanel Margin="0,0,0,3">
+                                <TextBlock Text="Size" FontSize="12.5"/>
+                                <TextBlock x:Name="SizeValueLabel" Text="100%" HorizontalAlignment="Right" Foreground="{StaticResource AccentGold}" FontWeight="SemiBold"/>
+                            </DockPanel>
+                            <Slider x:Name="SizeSlider" Minimum="0.45" Maximum="1.9" TickFrequency="0.05" ValueChanged="SizeSlider_ValueChanged" Margin="0,0,0,8"/>
+
+                            <!-- Speed Slider -->
+                            <DockPanel Margin="0,0,0,3">
+                                <TextBlock Text="Walk / Run Speed" FontSize="12.5"/>
+                                <TextBlock x:Name="SpeedValueLabel" Text="100%" HorizontalAlignment="Right" Foreground="{StaticResource AccentGold}" FontWeight="SemiBold"/>
+                            </DockPanel>
+                            <Slider x:Name="SpeedSlider" Minimum="0.5" Maximum="1.8" TickFrequency="0.05" ValueChanged="SpeedSlider_ValueChanged" Margin="0,0,0,8"/>
+
+                            <!-- Voice Volume Slider -->
+                            <DockPanel Margin="0,0,0,3">
+                                <TextBlock Text="Cat Voice Volume" FontSize="12.5"/>
+                                <TextBlock x:Name="VoiceVolumeLabel" Text="65%" HorizontalAlignment="Right" Foreground="{StaticResource AccentGold}" FontWeight="SemiBold"/>
+                            </DockPanel>
+                            <Slider x:Name="VoiceVolumeSlider" Minimum="0.0" Maximum="1.0" TickFrequency="0.05" ValueChanged="VoiceVolumeSlider_ValueChanged" Margin="0,0,0,8"/>
+
+                            <!-- Squad Count -->
+                            <DockPanel Margin="0,0,0,8">
+                                <TextBlock Text="Companions on Screen" FontSize="12.5" VerticalAlignment="Center"/>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <RadioButton x:Name="Count1" Content="1" GroupName="Count" Foreground="#F2F3F7" Margin="0,0,12,0" Checked="CountRadio_Checked"/>
+                                    <RadioButton x:Name="Count2" Content="2" GroupName="Count" Foreground="#F2F3F7" Margin="0,0,12,0" Checked="CountRadio_Checked"/>
+                                    <RadioButton x:Name="Count3" Content="3" GroupName="Count" Foreground="#F2F3F7" Checked="CountRadio_Checked"/>
+                                </StackPanel>
+                            </DockPanel>
+
+                            <Separator Background="#2B2F3D" Margin="0,2,0,6"/>
+
+                            <CheckBox x:Name="ShowDotCheck" Checked="OptionCheck_Changed" Unchecked="OptionCheck_Changed">
+                                <TextBlock Text="Show matching Black Dot cursor buddy" TextWrapping="Wrap"/>
+                            </CheckBox>
+                            <CheckBox x:Name="ShowPawsCheck" Checked="OptionCheck_Changed" Unchecked="OptionCheck_Changed">
+                                <TextBlock Text="Leave fading paw prints while walking" TextWrapping="Wrap"/>
+                            </CheckBox>
+                            <CheckBox x:Name="ClickReactCheck" Checked="OptionCheck_Changed" Unchecked="OptionCheck_Changed">
+                                <TextBlock Text="Left-Click Slap/Pounce, Right-Click Rapid Bap, Double-Click Backflip" TextWrapping="Wrap"/>
+                            </CheckBox>
+                            <CheckBox x:Name="DragCarryCheck" Checked="OptionCheck_Changed" Unchecked="OptionCheck_Changed">
+                                <TextBlock Text="Grab &amp; pull dragged windows/objects like a kitten" TextWrapping="Wrap"/>
+                            </CheckBox>
+                            <CheckBox x:Name="IdleRatChaseCheck" Checked="OptionCheck_Changed" Unchecked="OptionCheck_Changed">
+                                <TextBlock Text="Tom &amp; Jerry screen-tear rat chases &amp; funny moments (Free Roam &amp; Idle)" TextWrapping="Wrap"/>
+                            </CheckBox>
+                            <CheckBox x:Name="Enable3DCheck" Checked="OptionCheck_Changed" Unchecked="OptionCheck_Changed">
+                                <TextBlock Text="3D plush shading, glossy eyes &amp; whiskers" TextWrapping="Wrap"/>
+                            </CheckBox>
+                            <CheckBox x:Name="MuteVoiceCheck" Checked="OptionCheck_Changed" Unchecked="OptionCheck_Changed">
+                                <TextBlock Text="Mute cat voice &amp; sound effects" TextWrapping="Wrap"/>
+                            </CheckBox>
+                            <CheckBox x:Name="StickerOutlineCheck" Checked="OptionCheck_Changed" Unchecked="OptionCheck_Changed">
+                                <TextBlock Text="White vinyl-sticker outline" TextWrapping="Wrap"/>
+                            </CheckBox>
+                            <CheckBox x:Name="StartupCheck" Checked="StartupCheck_Changed" Unchecked="StartupCheck_Changed">
+                                <TextBlock Text="Launch automatically when Windows starts" TextWrapping="Wrap"/>
+                            </CheckBox>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+
+        <!-- Footer tip -->
+        <TextBlock Grid.Row="2"
+                   Text="Controls: Drag a cat (in Free Roam / Zoomies / Sit &amp; Watch) to move it anywhere!  •  Drag a window = Cat pulls it  •  Left/Right Click = Slap / Rapid Bap"
+                   FontSize="11"
+                   TextWrapping="Wrap"
+                   Foreground="{StaticResource MutedText}"
+                   Margin="0,8,0,0"/>
+    </Grid>
+</Window>

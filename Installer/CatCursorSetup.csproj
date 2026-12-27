@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <AssemblyName>CatCursor-Setup</AssemblyName>
+    <RootNamespace>CatCursorSetup</RootNamespace>
+    <ApplicationIcon>..\Assets\CatCursor.ico</ApplicationIcon>
+    <Version>2.1.0</Version>
+    <Description>Installer for CatCursor Desktop Companion</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Payload\CatCursorPayload.zip" LogicalName="CatCursorPayload.zip" />
+    <EmbeddedResource Include="..\Assets\CatCursor.ico" LogicalName="CatCursor.ico" />
+  </ItemGroup>
+
+</Project>

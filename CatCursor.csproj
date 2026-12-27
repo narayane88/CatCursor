@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <AssemblyName>CatCursor</AssemblyName>
+    <RootNamespace>CatCursor</RootNamespace>
+    <ApplicationIcon>Assets\CatCursor.ico</ApplicationIcon>
+    <Version>2.1.0</Version>
+    <Authors>CatCursor</Authors>
+    <Description>Cute animated sticker-style desktop cat companion that walks, runs, sits, sleeps, and chases your cursor.</Description>
+    <DefaultItemExcludes>$(DefaultItemExcludes);Installer\**;publish\**</DefaultItemExcludes>
+  </PropertyGroup>
+
+</Project>
