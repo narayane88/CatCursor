@@ -101,7 +101,7 @@
             <StackPanel VerticalAlignment="Center">
                 <TextBlock x:Name="TitleText" Text="CatCursor Installer" FontSize="22" FontWeight="Bold" Foreground="#FFFFFF"/>
                 <TextBlock x:Name="SubtitleText"
-                           Text="Cute sticker-style desktop cat companion (v2.1.0)"
+                           Text="Cute sticker-style desktop cat companion (v2.2.0)"
                            FontSize="12.5"
                            Foreground="#98A0B3"
                            Margin="0,3,0,0"/>

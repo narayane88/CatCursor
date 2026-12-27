@@ -10,7 +10,7 @@
     <AssemblyName>CatCursor-Setup</AssemblyName>
     <RootNamespace>CatCursorSetup</RootNamespace>
     <ApplicationIcon>..\Assets\CatCursor.ico</ApplicationIcon>
-    <Version>2.1.0</Version>
+    <Version>2.2.0</Version>
     <Description>Installer for CatCursor Desktop Companion</Description>
   </PropertyGroup>
 

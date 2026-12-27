@@ -16,6 +16,8 @@ public sealed class TrayManager : IDisposable
     private readonly Action _openStudioAction;
     private readonly Action _settingsChangedAction;
     private readonly Action _dropToyAction;
+    private readonly Action _checkUpdateAction;
+    private readonly Func<string?> _getPendingUpdateTag;
     private readonly Action _exitAction;
     private Icon? _customIcon;
 
@@ -28,6 +30,8 @@ public sealed class TrayManager : IDisposable
         Action openStudioAction,
         Action settingsChangedAction,
         Action dropToyAction,
+        Action checkUpdateAction,
+        Func<string?> getPendingUpdateTag,
         Action exitAction)
     {
         _settings = settings;
@@ -35,6 +39,8 @@ public sealed class TrayManager : IDisposable
         _openStudioAction = openStudioAction;
         _settingsChangedAction = settingsChangedAction;
         _dropToyAction = dropToyAction;
+        _checkUpdateAction = checkUpdateAction;
+        _getPendingUpdateTag = getPendingUpdateTag;
         _exitAction = exitAction;
 
         _customIcon = CreateCatTrayIcon();
@@ -59,6 +65,13 @@ public sealed class TrayManager : IDisposable
         };
         openItem.Click += (_, _) => _openStudioAction();
         menu.Items.Add(openItem);
+
+        var pendingTag = _getPendingUpdateTag();
+        var updateItem = new ToolStripMenuItem(pendingTag != null ? $"Install Update ({pendingTag}) Now!" : "Check for Updates...");
+        if (pendingTag != null) updateItem.Font = new Font(menu.Font, FontStyle.Bold);
+        updateItem.Click += (_, _) => _checkUpdateAction();
+        menu.Items.Add(updateItem);
+
         menu.Items.Add(new ToolStripSeparator());
 
         // Quick Actions

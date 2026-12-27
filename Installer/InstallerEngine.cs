@@ -11,7 +11,7 @@ namespace CatCursorSetup;
 public static class InstallerEngine
 {
     public const string AppName = "CatCursor";
-    public const string AppVersion = "2.1.0";
+    public const string AppVersion = "2.2.0";
     private const string RunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string UninstallKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\CatCursor";
 

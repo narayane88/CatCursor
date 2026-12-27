@@ -19,6 +19,8 @@ public partial class SettingsWindow : Window
     private readonly CatSimulation _desktopSimulation;
     private readonly Action _onSettingsChanged;
     private readonly Action _onDropToy;
+    private readonly Action _onCheckUpdate;
+    private readonly Action _onInstallUpdate;
 
     // Dedicated live preview simulation inside Studio window
     private readonly CatSimulation _previewSim = new();
@@ -36,14 +38,19 @@ public partial class SettingsWindow : Window
         AppSettings settings,
         CatSimulation desktopSimulation,
         Action onSettingsChanged,
-        Action onDropToy)
+        Action onDropToy,
+        Action onCheckUpdate,
+        Action onInstallUpdate)
     {
         _settings = settings;
         _desktopSimulation = desktopSimulation;
         _onSettingsChanged = onSettingsChanged;
         _onDropToy = onDropToy;
+        _onCheckUpdate = onCheckUpdate;
+        _onInstallUpdate = onInstallUpdate;
 
         InitializeComponent();
+        UpdateStatusText.Text = $"Version v{AutoUpdater.GetCurrentVersionString()} — Ready";
 
         BuildStylePickerButtons();
         SetupPreviewSimulation();
@@ -308,6 +315,7 @@ public partial class SettingsWindow : Window
             MuteVoiceCheck.IsChecked = _settings.IsVoiceMuted;
             StickerOutlineCheck.IsChecked = _settings.EnableStickerOutline;
             StartupCheck.IsChecked = _settings.StartWithWindows;
+            AutoUpdateCheck.IsChecked = _settings.AutoUpdateEnabled;
 
             MuteVoiceBtn.Content = _settings.IsVoiceMuted ? "Voice: Muted" : "Voice: ON";
             PauseToggleBtn.Content = _settings.IsPaused ? "Resume" : "Pause";
@@ -421,8 +429,33 @@ public partial class SettingsWindow : Window
         _settings.Enable3DEffect = Enable3DCheck.IsChecked == true;
         _settings.IsVoiceMuted = MuteVoiceCheck.IsChecked == true;
         _settings.EnableStickerOutline = StickerOutlineCheck.IsChecked == true;
+        _settings.AutoUpdateEnabled = AutoUpdateCheck.IsChecked == true;
         SaveAndNotify();
     }
+
+    public void SetUpdateStatus(string status, bool showProgress, int progressPct, UpdateInfo? availableUpdate)
+    {
+        UpdateStatusText.Text = status;
+        if (availableUpdate != null && availableUpdate.IsUpdateAvailable)
+        {
+            UpdateBanner.Visibility = Visibility.Visible;
+            UpdateBannerText.Text = showProgress
+                ? status
+                : $"CatCursor {availableUpdate.TagName} is available! (Current: v{availableUpdate.CurrentVersion})";
+            UpdateProgressBar.Visibility = showProgress ? Visibility.Visible : Visibility.Collapsed;
+            UpdateProgressBar.Value = Math.Clamp(progressPct, 0, 100);
+            InstallUpdateBtn.IsEnabled = !showProgress;
+            InstallUpdateBtn.Content = showProgress ? "Updating..." : $"Install {availableUpdate.TagName}";
+        }
+        else
+        {
+            UpdateBanner.Visibility = Visibility.Collapsed;
+        }
+    }
+
+    private void CheckUpdatesBtn_Click(object sender, RoutedEventArgs e) => _onCheckUpdate();
+
+    private void InstallUpdateBtn_Click(object sender, RoutedEventArgs e) => _onInstallUpdate();
 
     private void StartupCheck_Changed(object sender, RoutedEventArgs e)
     {

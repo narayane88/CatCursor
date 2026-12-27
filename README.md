@@ -1,15 +1,16 @@
-# CatCursor v2.1.0
+# CatCursor v2.2.0
 
 A lightweight, native Windows 10/11 WPF desktop companion that walks, runs, sits, turns smoothly in 3D, slaps clicks, pulls dragged windows like her kitten, chases a Tom & Jerry cartoon rat, and talks with built-in cat voices across your desktop.
 
 ## Install (Windows 10 / 11)
 
-Download and run **`CatCursor-Setup-v2.1.0.exe`** from the [Releases](https://github.com/narayane88/CatCursor/releases/latest) page (no administrator rights required):
+Download and run **`CatCursor-Setup-v2.2.0.exe`** from the [Releases](https://github.com/narayane88/CatCursor/releases/latest) page (no administrator rights required):
 
 - Installs to `%LocalAppData%\Programs\CatCursor`
 - Automatically adds CatCursor to **Windows Startup** (`--minimized`)
 - Creates **Desktop** and **Start Menu** shortcuts with a custom cat icon
 - Registers **CatCursor — Desktop Companion** in Windows **Installed Apps** for clean one-click uninstall
+- **Built-in Auto-Updater**: Automatically checks GitHub Releases on startup (and every 6 hours) and upgrades seamlessly to the latest release!
 
 ## Highlights
 

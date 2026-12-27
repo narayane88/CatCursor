@@ -29,6 +29,7 @@ public class AppSettings
     public double VoiceVolume { get; set; } = 0.65;
     public int CompanionCount { get; set; } = 1;
     public bool StartWithWindows { get; set; } = false;
+    public bool AutoUpdateEnabled { get; set; } = true;
     public bool IsPaused { get; set; } = false;
     public bool ShowStudioOnStart { get; set; } = true;
 

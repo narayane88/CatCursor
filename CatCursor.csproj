@@ -11,7 +11,7 @@
     <AssemblyName>CatCursor</AssemblyName>
     <RootNamespace>CatCursor</RootNamespace>
     <ApplicationIcon>Assets\CatCursor.ico</ApplicationIcon>
-    <Version>2.1.0</Version>
+    <Version>2.2.0</Version>
     <Authors>CatCursor</Authors>
     <Description>Cute animated sticker-style desktop cat companion that walks, runs, sits, sleeps, and chases your cursor.</Description>
     <DefaultItemExcludes>$(DefaultItemExcludes);Installer\**;publish\**</DefaultItemExcludes>

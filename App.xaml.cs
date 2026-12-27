@@ -3,11 +3,13 @@ using System.Threading;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 using CatCursor.Audio;
 using CatCursor.Engine;
 using CatCursor.Models;
 using CatCursor.Rendering;
 using CatCursor.UI;
+using CatCursor.Utilities;
 
 namespace CatCursor;
 
@@ -19,6 +21,9 @@ public partial class App : System.Windows.Application
     private OverlayWindow? _overlayWindow;
     private SettingsWindow? _settingsWindow;
     private TrayManager? _trayManager;
+    private DispatcherTimer? _periodicUpdateTimer;
+    private UpdateInfo? _pendingUpdate;
+    private bool _updateBusy;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -43,6 +48,20 @@ public partial class App : System.Windows.Application
             return;
         }
 
+        // Optional live GitHub latest-release check verification: CatCursor.exe --check-update-test <outputFile>
+        int updTestIdx = Array.FindIndex(e.Args, a => string.Equals(a, "--check-update-test", StringComparison.OrdinalIgnoreCase));
+        if (updTestIdx >= 0 && updTestIdx + 1 < e.Args.Length)
+        {
+            var outPath = e.Args[updTestIdx + 1];
+            var info = AutoUpdater.CheckForUpdateAsync().GetAwaiter().GetResult();
+            string summary = info == null
+                ? $"Current={AutoUpdater.GetCurrentVersionString()} Latest=Unavailable"
+                : $"Current={info.CurrentVersion} Latest={info.LatestVersion} Tag={info.TagName} UpdateAvailable={info.IsUpdateAvailable} Asset={info.InstallerFileName}";
+            File.WriteAllText(outPath, summary);
+            Shutdown(0);
+            return;
+        }
+
         _singleInstanceMutex = new Mutex(true, @"Local\CatCursor_DesktopCompanion_SingleInstance", out bool createdNew);
         if (!createdNew)
         {
@@ -61,7 +80,9 @@ public partial class App : System.Windows.Application
             _settings,
             _simulation,
             onSettingsChanged: OnSettingsChanged,
-            onDropToy: () => _overlayWindow.DropToyNearCursor());
+            onDropToy: () => _overlayWindow.DropToyNearCursor(),
+            onCheckUpdate: () => _ = CheckForUpdatesAsync(userInitiated: true),
+            onInstallUpdate: () => _ = InstallPendingUpdateAsync());
 
         _trayManager = new TrayManager(
             _settings,
@@ -69,6 +90,14 @@ public partial class App : System.Windows.Application
             openStudioAction: ShowStudioWindow,
             settingsChangedAction: OnSettingsChanged,
             dropToyAction: () => _overlayWindow.DropToyNearCursor(),
+            checkUpdateAction: () =>
+            {
+                if (_pendingUpdate != null && _pendingUpdate.IsUpdateAvailable)
+                    _ = InstallPendingUpdateAsync();
+                else
+                    _ = CheckForUpdatesAsync(userInitiated: true);
+            },
+            getPendingUpdateTag: () => _pendingUpdate?.IsUpdateAvailable == true ? _pendingUpdate.TagName : null,
             exitAction: ExitApplication);
 
         bool startMinimized = e.Args.Any(a => string.Equals(a, "--minimized", StringComparison.OrdinalIgnoreCase));
@@ -79,6 +108,128 @@ public partial class App : System.Windows.Application
         else
         {
             _trayManager.ShowBalloon("CatCursor is running!", "Right-click the cat icon in the system tray to customize.");
+        }
+
+        StartAutoUpdateScheduler();
+    }
+
+    private void StartAutoUpdateScheduler()
+    {
+        // Initial silent check 8 seconds after launch so startup stays instantaneous
+        _ = Task.Run(async () =>
+        {
+            await Task.Delay(TimeSpan.FromSeconds(8));
+            await Dispatcher.InvokeAsync(() =>
+            {
+                if (_settings.AutoUpdateEnabled)
+                {
+                    _ = CheckForUpdatesAsync(userInitiated: false);
+                }
+            });
+        });
+
+        // Re-check periodically every 6 hours while running in the background
+        _periodicUpdateTimer = new DispatcherTimer
+        {
+            Interval = TimeSpan.FromHours(6)
+        };
+        _periodicUpdateTimer.Tick += (_, _) =>
+        {
+            if (_settings.AutoUpdateEnabled)
+            {
+                _ = CheckForUpdatesAsync(userInitiated: false);
+            }
+        };
+        _periodicUpdateTimer.Start();
+    }
+
+    private async Task CheckForUpdatesAsync(bool userInitiated)
+    {
+        if (_updateBusy) return;
+        _updateBusy = true;
+
+        try
+        {
+            _settingsWindow?.SetUpdateStatus("Checking GitHub Releases...", showProgress: false, progressPct: 0, availableUpdate: _pendingUpdate);
+
+            var info = await AutoUpdater.CheckForUpdateAsync();
+            if (info == null)
+            {
+                if (userInitiated)
+                {
+                    _settingsWindow?.SetUpdateStatus($"Could not reach GitHub (current v{AutoUpdater.GetCurrentVersionString()}).", false, 0, null);
+                }
+                else
+                {
+                    _settingsWindow?.SetUpdateStatus($"Up to date (v{AutoUpdater.GetCurrentVersionString()})", false, 0, null);
+                }
+                return;
+            }
+
+            if (!info.IsUpdateAvailable)
+            {
+                _pendingUpdate = null;
+                _trayManager?.RebuildMenu();
+                _settingsWindow?.SetUpdateStatus($"Up to date (v{AutoUpdater.GetCurrentVersionString()})", false, 0, null);
+                if (userInitiated)
+                {
+                    _trayManager?.ShowBalloon("CatCursor is up to date", $"You are already running the latest version (v{AutoUpdater.GetCurrentVersionString()}).");
+                }
+                return;
+            }
+
+            _pendingUpdate = info;
+            _trayManager?.RebuildMenu();
+            _settingsWindow?.SetUpdateStatus($"New release {info.TagName} is available!", false, 0, info);
+
+            if (!userInitiated && _settings.AutoUpdateEnabled)
+            {
+                // Auto-download & install seamlessly when AutoUpdateEnabled is on!
+                _trayManager?.ShowBalloon("CatCursor Auto-Update", $"Downloading {info.TagName} from GitHub Releases...");
+                _updateBusy = false;
+                await InstallPendingUpdateAsync();
+                return;
+            }
+            else if (userInitiated)
+            {
+                _trayManager?.ShowBalloon("Update Available!", $"CatCursor {info.TagName} is ready to install.");
+            }
+        }
+        finally
+        {
+            _updateBusy = false;
+        }
+    }
+
+    private async Task InstallPendingUpdateAsync()
+    {
+        if (_updateBusy || _pendingUpdate == null) return;
+        _updateBusy = true;
+
+        try
+        {
+            var target = _pendingUpdate;
+            _settingsWindow?.SetUpdateStatus($"Downloading {target.TagName}...", showProgress: true, progressPct: 0, availableUpdate: target);
+
+            bool started = await AutoUpdater.DownloadAndInstallUpdateAsync(
+                target,
+                pct => Dispatcher.BeginInvoke(() =>
+                    _settingsWindow?.SetUpdateStatus($"Downloading {target.TagName}... {pct}%", showProgress: true, progressPct: pct, availableUpdate: target)));
+
+            if (started)
+            {
+                _settingsWindow?.SetUpdateStatus($"Installing {target.TagName} and restarting...", showProgress: true, progressPct: 100, availableUpdate: target);
+                await Task.Delay(350);
+                ExitApplication();
+            }
+            else
+            {
+                _settingsWindow?.SetUpdateStatus($"Update download failed. Try again later.", showProgress: false, progressPct: 0, availableUpdate: target);
+            }
+        }
+        finally
+        {
+            _updateBusy = false;
         }
     }
 
@@ -107,6 +258,7 @@ public partial class App : System.Windows.Application
 
     private void ExitApplication()
     {
+        _periodicUpdateTimer?.Stop();
         _trayManager?.Dispose();
         _settingsWindow?.ForceClose();
         _overlayWindow?.Close();
