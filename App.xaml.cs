@@ -48,6 +48,15 @@ public partial class App : System.Windows.Application
             return;
         }
 
+        // Optional offline README showcase image generator: CatCursor.exe --render-readme-assets <outputDir>
+        int readmeIdx = Array.FindIndex(e.Args, a => string.Equals(a, "--render-readme-assets", StringComparison.OrdinalIgnoreCase));
+        if (readmeIdx >= 0 && readmeIdx + 1 < e.Args.Length)
+        {
+            RenderReadmeAssets(e.Args[readmeIdx + 1]);
+            Shutdown(0);
+            return;
+        }
+
         // Optional live GitHub latest-release check verification: CatCursor.exe --check-update-test <outputFile>
         int updTestIdx = Array.FindIndex(e.Args, a => string.Equals(a, "--check-update-test", StringComparison.OrdinalIgnoreCase));
         if (updTestIdx >= 0 && updTestIdx + 1 < e.Args.Length)
@@ -359,5 +368,204 @@ public partial class App : System.Windows.Application
         var encoder = new PngBitmapEncoder();
         encoder.Frames.Add(BitmapFrame.Create(rtb));
         encoder.Save(fs);
+    }
+
+    private static void RenderReadmeAssets(string outputDir)
+    {
+        Directory.CreateDirectory(outputDir);
+        CatRenderer.Set3DEffect(true);
+
+        var titleTf = new Typeface(new System.Windows.Media.FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.Bold, FontStretches.Normal);
+        var subTf = new Typeface(new System.Windows.Media.FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
+        var lightBg = new SolidColorBrush(System.Windows.Media.Color.FromRgb(239, 241, 245));
+        var headerBg = new SolidColorBrush(System.Windows.Media.Color.FromRgb(20, 22, 30));
+        var goldBrush = new SolidColorBrush(System.Windows.Media.Color.FromRgb(232, 168, 37));
+        var whiteBrush = new SolidColorBrush(Colors.White);
+        var mutedBrush = new SolidColorBrush(System.Windows.Media.Color.FromRgb(168, 176, 194));
+        var darkLabel = new SolidColorBrush(System.Windows.Media.Color.FromRgb(56, 60, 74));
+
+        // ---------------------------------------------------------------------
+        // IMAGE 1: hero-companions.png — All 9 Companions in 3D Plush Mode
+        // ---------------------------------------------------------------------
+        SaveVisualPng(Path.Combine(outputDir, "hero-companions.png"), 1080, 410, dc =>
+        {
+            dc.DrawRoundedRectangle(lightBg, null, new Rect(0, 0, 1080, 410), 18, 18);
+            dc.DrawRoundedRectangle(headerBg, null, new Rect(0, 0, 1080, 96), 18, 18);
+            dc.DrawRectangle(headerBg, null, new Rect(0, 78, 1080, 18));
+
+            DrawText(dc, "CatCursor v2.2 — 9 Interactive 3D & Sticker Companions", titleTf, 24, whiteBrush, 34, 22);
+            DrawText(dc, "3D plush lighting, glossy glass-marble eyes, slim vinyl sticker outline, up to 3 independent cats on screen", subTf, 13.5, mutedBrush, 34, 58);
+
+            var styles = CompanionStyle.All;
+            double spacing = 1000.0 / Math.Max(1, styles.Count);
+            for (int i = 0; i < styles.Count; i++)
+            {
+                double cx = 92 + i * spacing;
+                double cy = 310;
+                var agent = new CatAgent(i, styles[i], cx, cy) { IsPreviewMode = true };
+                agent.SetFacingVisualImmediate(1.0);
+                if (i % 2 == 1)
+                {
+                    agent.ForceState(CatActionState.Walking);
+                    var ds = new AppSettings { Scale = 1.18, Enable3DEffect = true };
+                    for (int s = 0; s < 12; s++)
+                        agent.Update(0.04, cx - 40, cy, false, false, false, false, false, false, false, 0, 0, 1080, 410, ds, new ToyDot(), new CartoonRat(), null, true, []);
+                }
+
+                if (i == 0)
+                {
+                    var dot = new ToyDot { X = cx - 36, Y = cy + 4 };
+                    CatRenderer.DrawToyDot(dc, dot, styles[i], 1.18, true);
+                }
+
+                CatRenderer.DrawAgent(dc, agent, 1.18, true);
+                DrawCenteredText(dc, styles[i].Name, subTf, 12.5, darkLabel, cx, cy + 32);
+            }
+        });
+
+        // ---------------------------------------------------------------------
+        // IMAGE 2: actions-and-tom-jerry.png — Interactive Actions & Tom & Jerry
+        // ---------------------------------------------------------------------
+        SaveVisualPng(Path.Combine(outputDir, "actions-and-tom-jerry.png"), 1080, 390, dc =>
+        {
+            dc.DrawRoundedRectangle(lightBg, null, new Rect(0, 0, 1080, 390), 18, 18);
+            dc.DrawRoundedRectangle(headerBg, null, new Rect(0, 0, 1080, 82), 18, 18);
+            dc.DrawRectangle(headerBg, null, new Rect(0, 64, 1080, 18));
+
+            DrawText(dc, "Interactive Actions, Kitten-Carry Drag & Tom & Jerry Chases", titleTf, 21, whiteBrush, 34, 18);
+            DrawText(dc, "Left-click slap, right-click rapid bap, drag any window to carry, startled boings, dizzy bonks & fight clouds", subTf, 13, mutedBrush, 34, 49);
+
+            var blackCat = CompanionStyle.GetById("black-cat");
+            var cloudCat = CompanionStyle.GetById("cloud-3d");
+            var cards = new (string Title, string Sub, CompanionStyle Style, CatActionState State, int Steps)[]
+            {
+                ("Left-Click Slap", "Swipe arc + toe beans", blackCat, CatActionState.SlapHand, 6),
+                ("Kitten-Carry Pull", "Drags windows & files", blackCat, CatActionState.CarryingDrag, 8),
+                ("Tom & Jerry Chase", "Rips screen + cheese!", blackCat, CatActionState.Running, 10),
+                ("Bonk Dizzy!", "Orbiting stars + bump", blackCat, CatActionState.BonkDizzy, 12),
+                ("Picked Up!", "Drag & drop any cat", cloudCat, CatActionState.BeingDragged, 5)
+            };
+
+            for (int i = 0; i < cards.Length; i++)
+            {
+                double cx = 114 + i * 212;
+                double cy = 280;
+                var sim = new CatSimulation();
+                var agent = new CatAgent(0, cards[i].Style, cx, cy) { IsPreviewMode = true };
+                agent.SetFacingVisualImmediate(1.0);
+                agent.ForceState(cards[i].State, sim.Particles, 1.32);
+                var ds = new AppSettings { Scale = 1.32, ShowCursorDot = false, EnableStickerOutline = true, Enable3DEffect = true };
+                for (int step = 0; step < cards[i].Steps; step++)
+                {
+                    agent.Update(0.035, cx - 45, cy, false, false, false, false, false, false, false, 0, 0, 1080, 390, ds, sim.ToyDot, sim.Rat, null, true, sim.Particles);
+                }
+
+                if (i == 2)
+                {
+                    var rat = new CartoonRat
+                    {
+                        Active = true,
+                        Phase = RatPhase.Chasing,
+                        CarryingCheese = true,
+                        X = cx - 56,
+                        Y = cy + 6,
+                        FacingLeft = true,
+                        RunPhase = 1.2,
+                        HopHeight = 3
+                    };
+                    CatRenderer.DrawCartoonRat(dc, rat, 1.25, true);
+                    sim.Particles.Add(new Particle
+                    {
+                        Kind = ParticleKind.TussleCloud,
+                        X = cx + 44,
+                        Y = cy - 46,
+                        Scale = 0.85,
+                        Age = 0.35,
+                        Lifetime = 1.0,
+                        Color = blackCat.EyeRingColor,
+                        Text = "POW!"
+                    });
+                }
+
+                CatRenderer.DrawAgent(dc, agent, 1.32, true);
+                if (sim.Particles.Count > 0)
+                {
+                    sim.Agents.Clear();
+                    CatRenderer.RenderScene(dc, sim, ds, 1.0);
+                }
+
+                DrawCenteredText(dc, cards[i].Title, titleTf, 13.5, darkLabel, cx, cy + 34);
+                DrawCenteredText(dc, cards[i].Sub, subTf, 11.5, new SolidColorBrush(System.Windows.Media.Color.FromRgb(110, 116, 134)), cx, cy + 54);
+            }
+        });
+
+        // ---------------------------------------------------------------------
+        // IMAGE 3: smooth-3d-rotation.png — Continuous 3D Sitting Rotation
+        // ---------------------------------------------------------------------
+        SaveVisualPng(Path.Combine(outputDir, "smooth-3d-rotation.png"), 1080, 330, dc =>
+        {
+            dc.DrawRoundedRectangle(lightBg, null, new Rect(0, 0, 1080, 330), 18, 18);
+            dc.DrawRoundedRectangle(headerBg, null, new Rect(0, 0, 1080, 78), 18, 18);
+            dc.DrawRectangle(headerBg, null, new Rect(0, 60, 1080, 18));
+
+            DrawText(dc, "Smooth Continuous 3D Sitting Rotation & Retina Eye Tracking", titleTf, 20.5, whiteBrush, 34, 16);
+            DrawText(dc, "Pivots naturally through a symmetrical front 3D view with steady face/mouth and cursor-tracking retinas", subTf, 13, mutedBrush, 34, 46);
+
+            var cloud3D = CompanionStyle.GetById("cloud-3d");
+            var steps = new (string Label, double Facing)[]
+            {
+                ("Left View (+1.0)", 1.0),
+                ("Pivoting (+0.5)", 0.5),
+                ("Front 3D (0.0)", 0.0),
+                ("Pivoting (-0.5)", -0.5),
+                ("Right View (-1.0)", -1.0)
+            };
+
+            for (int i = 0; i < steps.Length; i++)
+            {
+                double cx = 114 + i * 212;
+                double cy = 248;
+                var agent = new CatAgent(0, cloud3D, cx, cy) { IsPreviewMode = true };
+                agent.SetFacingVisualImmediate(steps[i].Facing);
+                CatRenderer.DrawAgent(dc, agent, 1.42, true);
+                DrawCenteredText(dc, steps[i].Label, subTf, 13, darkLabel, cx, cy + 32);
+
+                if (i < steps.Length - 1)
+                {
+                    DrawCenteredText(dc, "→", titleTf, 22, goldBrush, cx + 106, cy - 38);
+                }
+            }
+        });
+    }
+
+    private static void SaveVisualPng(string path, int width, int height, Action<DrawingContext> draw)
+    {
+        var visual = new DrawingVisual();
+        using (var dc = visual.RenderOpen())
+        {
+            draw(dc);
+        }
+
+        var rtb = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
+        rtb.Render(visual);
+
+        using var fs = File.Create(path);
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(rtb));
+        encoder.Save(fs);
+    }
+
+    private static void DrawText(DrawingContext dc, string text, Typeface tf, double size, System.Windows.Media.Brush brush, double x, double y)
+    {
+        var ft = new FormattedText(text, System.Globalization.CultureInfo.InvariantCulture,
+            System.Windows.FlowDirection.LeftToRight, tf, size, brush, 1.0);
+        dc.DrawText(ft, new System.Windows.Point(x, y));
+    }
+
+    private static void DrawCenteredText(DrawingContext dc, string text, Typeface tf, double size, System.Windows.Media.Brush brush, double cx, double y)
+    {
+        var ft = new FormattedText(text, System.Globalization.CultureInfo.InvariantCulture,
+            System.Windows.FlowDirection.LeftToRight, tf, size, brush, 1.0);
+        dc.DrawText(ft, new System.Windows.Point(cx - ft.Width / 2.0, y));
     }
 }

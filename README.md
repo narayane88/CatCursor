@@ -1,35 +1,59 @@
 # CatCursor v2.2.0
 
-A lightweight, native Windows 10/11 WPF desktop companion that walks, runs, sits, turns smoothly in 3D, slaps clicks, pulls dragged windows like her kitten, chases a Tom & Jerry cartoon rat, and talks with built-in cat voices across your desktop.
+A lightweight, native Windows 10/11 WPF desktop companion that walks, runs, sits, rotates smoothly in 3D, slaps clicks, pulls dragged windows like her kitten, chases a Tom & Jerry cartoon rat, and talks with built-in cat voices across your desktop.
 
-## Install (Windows 10 / 11)
+![CatCursor 9 Interactive 3D & Sticker Companions](docs/images/hero-companions.png)
 
-Download and run **`CatCursor-Setup-v2.2.0.exe`** from the [Releases](https://github.com/narayane88/CatCursor/releases/latest) page (no administrator rights required):
+## Quick Install (Windows 10 / 11)
 
-- Installs to `%LocalAppData%\Programs\CatCursor`
+Download and run **`CatCursor-Setup-v2.2.0.exe`** from the [Latest Release](https://github.com/narayane88/CatCursor/releases/latest) page (no administrator rights required):
+
+- Installs cleanly to `%LocalAppData%\Programs\CatCursor`
 - Automatically adds CatCursor to **Windows Startup** (`--minimized`)
-- Creates **Desktop** and **Start Menu** shortcuts with a custom cat icon
-- Registers **CatCursor — Desktop Companion** in Windows **Installed Apps** for clean one-click uninstall
-- **Built-in Auto-Updater**: Automatically checks GitHub Releases on startup (and every 6 hours) and upgrades seamlessly to the latest release!
+- Creates **Desktop** and **Start Menu** shortcuts with a custom black-cat icon
+- Registers **CatCursor — Desktop Companion** in Windows **Installed Apps** for one-click uninstall
+- **Built-In Auto-Updater**: Checks GitHub Releases automatically on startup & every 6 hours and upgrades seamlessly to the latest release
 
-## Highlights
+---
 
-- **3D Plush & Sticker Art (9 Companions)**:
-  - Toggleable **3D Plush Shading & Glossy Marble Eyes** (volumetric lighting, under-chin shadows, 3D tail sheen, puffy cheek muzzle, and whiskers) or classic flat vinyl-sticker outline.
-  - Switch between **Shadow Cat**, **Cloud 3D Kitty**, **Tuxedo Cat**, **Marmalade Tabby**, **Mochi White**, **Calico Lucky**, **Sakura Kitty**, **Shiba Buddy**, and **Velvet Bunny** — with up to **3 independent cats** on screen at once.
-- **Natural Smooth 3D Rotation & Eye Tracking**:
-  - Continuous 3D sitting turn (Left ↔ Front 3D ↔ Right) with natural look-first anticipation — never snaps or splits.
-  - Retina/pupil-only eye tracking keeps the face, nose, mouth, and whiskers steady while the pupils follow your cursor smoothly.
-- **Interactive Mouse & Window Actions**:
-  - **Drag any window or file**: Cat latches on and pulls/carries it like her kitten.
-  - **Left-Click**: Paw slap with golden swipe arcs (or pounce from mid-range).
-  - **Right-Click**: Rapid twin-paw `"Bap-Bap-Bap!"` combo (or startled boing jump if right on the cat).
-  - **Double-Click**: Acrobatic 360° backflip.
-  - **Drag & Drop Any Cat**: Pick up any cat by the scruff and drop it anywhere (in Free Roam, Zoomies, Sit & Watch, and Shy modes).
-- **Tom & Jerry Cartoon Rat Chases**:
-  - Automatic episodes in **Free Roam** or when idle (or trigger anytime via **Spawn Rat!**): Jerry rips open a cartoon screen hole, teases Tom, dashes back inside, and triggers slapstick **Bonk Dizzy**, **Cartoon Skid**, and **`POW!` Fight Cloud** moments.
-- **5 Behavior Modes**: *Follow Cursor*, *Playful Zoomies*, *Free Roam*, *Shy* (keeps a wide distance from your cursor & peeks back while fleeing), and *Sit & Watch*.
-- **Built-In Offline Cat Voices**: Synthesized meows, purrs, trills, slap pops, startled chirps, cartoon bonks, and rat squeaks — with one-click **Mute** and a **Volume** slider in CatCursor Studio and the system tray.
+## Interactive Actions & Tom & Jerry Comedy
+
+![Interactive Actions, Kitten-Carry Drag & Tom & Jerry Chases](docs/images/actions-and-tom-jerry.png)
+
+| Action / Trigger | What Your Cat Does |
+|---|---|
+| **Left-Click nearby** | Whips out a paw slap with golden swipe arcs & pink toe beans (or pounces from mid-range) |
+| **Right-Click nearby** | Rapid twin-paw `"Bap-Bap-Bap!"` flurry (or startled boing jump if right on the cat) |
+| **Double-Click** | Acrobatic 360° mid-air backflip with sparkles |
+| **Drag any window or file** | Latches onto the dragged object and marches alongside pulling it like her kitten |
+| **Drag & Drop any cat** | Pick up any cat by the scruff and place it anywhere *(active in Free Roam, Zoomies, Sit & Watch, and Shy modes)* |
+| **Wiggle cursor over head** | Pet the cat for purring & floating hearts |
+| **Idle or Free Roam (or *Spawn Rat!*)** | Launches a Tom & Jerry cartoon rat chase with screen-tear entrance, cheese-stealing Jerry, **Bonk Dizzy** stars, **Cartoon Skid**, and **`POW!`** fight clouds |
+
+---
+
+## Smooth 3D Rotation & Retina Eye Tracking
+
+![Smooth Continuous 3D Sitting Rotation & Retina Eye Tracking](docs/images/smooth-3d-rotation.png)
+
+- **Continuous 3D Sitting Turn**: Instead of snapping left/right, sitting cats smoothly pivot through a symmetrical front-facing 3D view (`+1.0 → 0.0 → -1.0`) with natural glance-first anticipation.
+- **Retina-Only Cursor Tracking**: Eye sockets, nose, cheek puffs, mouth, and whiskers stay steady while only the glossy dark pupils glide inside the eyes to track your pointer.
+- **3D Plush vs. Classic Sticker Toggle**: Switch anytime between volumetric 3D plush shading & glossy glass-marble eyes or flat minimalist vinyl-sticker art.
+
+---
+
+## Behavior Modes, Squads & Cat Voices
+
+- **5 Behavior Modes**:
+  - **Follow Cursor** — Walks, runs, sits beside your pointer, and reacts to clicks & window drags.
+  - **Playful Zoomies** — Faster sprints, frequent pounces, and extra energy.
+  - **Free Roam** — Explores your desktop autonomously with automatic Tom & Jerry rat chases.
+  - **Shy** — Never follows your cursor; keeps a wide safe distance, peeks back over her shoulder while fleeing, and watches warily from afar.
+  - **Sit & Watch** — Stays perched wherever you drop her and tracks your cursor with her eyes.
+- **Independent Multi-Cat Squads (1–3 Cats)**: Each cat has its own speed, roaming rhythm, reaction personality, and sibling spacing so 3 cats never move like clones.
+- **Built-In Offline Cat Voices**: Synthesized meows, purrs, trills, paw slaps, startled chirps, cartoon bonks, and rat squeaks — with a one-click **Voice: ON / Muted** button and **Volume** slider in CatCursor Studio and the system tray.
+
+---
 
 ## Build from Source
 
