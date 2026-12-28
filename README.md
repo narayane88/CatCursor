@@ -68,3 +68,14 @@ New-Item -ItemType Directory -Force -Path Installer\Payload | Out-Null
 Compress-Archive -Path publish\app\* -DestinationPath Installer\Payload\CatCursorPayload.zip -Force
 dotnet publish Installer\CatCursorSetup.csproj -c Release -r win-x64 -p:SelfContained=false -p:PublishSingleFile=true -o publish\setup
 ```
+
+---
+
+## Code Signing Policy & Privacy
+
+- **Code Signing**: Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/). See [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md) for signing scope, CI build process, and maintainer roles.
+- **Privacy**: CatCursor runs 100% locally with **zero telemetry, ads, or personal data collection**. The only optional network request is checking `api.github.com/repos/narayane88/CatCursor/releases/latest` for updates (can be disabled in settings).
+
+## License
+
+Released under the [MIT License](LICENSE).

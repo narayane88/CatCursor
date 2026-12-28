@@ -1,0 +1,61 @@
+name: Build CatCursor
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Publish CatCursor application
+        shell: pwsh
+        run: |
+          dotnet publish CatCursor.csproj `
+            -c Release `
+            -p:DebugType=none `
+            -p:DebugSymbols=false `
+            -o publish/app
+
+      - name: Package installer payload
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path Installer/Payload | Out-Null
+          Compress-Archive -Path publish/app/* -DestinationPath Installer/Payload/CatCursorPayload.zip -Force
+
+      - name: Publish standalone CatCursor-Setup.exe installer
+        shell: pwsh
+        run: |
+          dotnet publish Installer/CatCursorSetup.csproj `
+            -c Release `
+            -r win-x64 `
+            -p:SelfContained=false `
+            -p:PublishSingleFile=true `
+            -p:DebugType=none `
+            -p:DebugSymbols=false `
+            -o publish/setup
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: CatCursor-Windows-x64
+          path: |
+            publish/app/
+            publish/setup/CatCursor-Setup.exe
+          if-no-files-found: error
